@@ -1,0 +1,160 @@
+{
+  "generatedAt": "2026-12-20T09:40:01.485Z",
+  "pairs": 100,
+  "seed": 42,
+  "results": {
+    "manual": {
+      "pairs": 100,
+      "comparablePairs": 96,
+      "profile": "Manuel tekerlekli sandalye",
+      "rows": [
+        {
+          "algorithm": "Klasik Dijkstra (yalnız mesafe)",
+          "successRate": 1,
+          "avgLength": 921.3604166666668,
+          "avgUnsuitable": 2.5729166666666665,
+          "unsafeRouteRate": 0.90625,
+          "avgUnknownRatio": 0.39178298077088075,
+          "avgCriteriaRate": 0.31975892212636947,
+          "avgExpanded": 70.95833333333333,
+          "avgTimeMs": 0.0461803958333323
+        },
+        {
+          "algorithm": "Dijkstra (erişilebilirlik maliyeti)",
+          "successRate": 0.96,
+          "avgLength": 1115.45,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.4423988368671992,
+          "avgCriteriaRate": 0.5576011631328005,
+          "avgExpanded": 64.05208333333333,
+          "avgTimeMs": 0.11327610416666545
+        },
+        {
+          "algorithm": "A* (erişilebilirlik maliyeti)",
+          "successRate": 0.96,
+          "avgLength": 1115.45,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.4423988368671992,
+          "avgCriteriaRate": 0.5576011631328005,
+          "avgExpanded": 50.510416666666664,
+          "avgTimeMs": 0.11222407291666799
+        },
+        {
+          "algorithm": "AAR (Adaptive Accessibility Routing)",
+          "successRate": 0.96,
+          "avgLength": 1339.6791666666666,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.3515953160054303,
+          "avgCriteriaRate": 0.6484046839945699,
+          "avgExpanded": 219.4375,
+          "avgTimeMs": 0.9583923333333342
+        }
+      ]
+    },
+    "powered": {
+      "pairs": 100,
+      "comparablePairs": 96,
+      "profile": "Akülü tekerlekli sandalye",
+      "rows": [
+        {
+          "algorithm": "Klasik Dijkstra (yalnız mesafe)",
+          "successRate": 1,
+          "avgLength": 921.3604166666668,
+          "avgUnsuitable": 1.25,
+          "unsafeRouteRate": 0.78125,
+          "avgUnknownRatio": 0.4301351764397367,
+          "avgCriteriaRate": 0.4288177657416385,
+          "avgExpanded": 70.95833333333333,
+          "avgTimeMs": 0.033830760416667736
+        },
+        {
+          "algorithm": "Dijkstra (erişilebilirlik maliyeti)",
+          "successRate": 0.96,
+          "avgLength": 1016.1812500000002,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.3430027949849177,
+          "avgCriteriaRate": 0.6569972050150822,
+          "avgExpanded": 67.20833333333333,
+          "avgTimeMs": 0.08686036458332917
+        },
+        {
+          "algorithm": "A* (erişilebilirlik maliyeti)",
+          "successRate": 0.96,
+          "avgLength": 1016.1812500000002,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.3430027949849177,
+          "avgCriteriaRate": 0.6569972050150822,
+          "avgExpanded": 46.645833333333336,
+          "avgTimeMs": 0.07588038541666602
+        },
+        {
+          "algorithm": "AAR (Adaptive Accessibility Routing)",
+          "successRate": 0.96,
+          "avgLength": 1180.3083333333336,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.21498556904796898,
+          "avgCriteriaRate": 0.7850144309520312,
+          "avgExpanded": 228.51041666666666,
+          "avgTimeMs": 0.6912573229166661
+        }
+      ]
+    },
+    "assisted": {
+      "pairs": 100,
+      "comparablePairs": 100,
+      "profile": "Yardımlı hareket (refakatçi / yürüteç)",
+      "rows": [
+        {
+          "algorithm": "Klasik Dijkstra (yalnız mesafe)",
+          "successRate": 1,
+          "avgLength": 928.1760000000004,
+          "avgUnsuitable": 0.39,
+          "unsafeRouteRate": 0.37,
+          "avgUnknownRatio": 0.43154819179128084,
+          "avgCriteriaRate": 0.5252129313825387,
+          "avgExpanded": 71.53,
+          "avgTimeMs": 0.031369850000002086
+        },
+        {
+          "algorithm": "Dijkstra (erişilebilirlik maliyeti)",
+          "successRate": 1,
+          "avgLength": 983.1239999999998,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.26748696464460453,
+          "avgCriteriaRate": 0.7325130353553955,
+          "avgExpanded": 69.23,
+          "avgTimeMs": 0.10192743000000462
+        },
+        {
+          "algorithm": "A* (erişilebilirlik maliyeti)",
+          "successRate": 1,
+          "avgLength": 983.1239999999998,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.26748696464460453,
+          "avgCriteriaRate": 0.7325130353553955,
+          "avgExpanded": 47.13,
+          "avgTimeMs": 0.09764153000000021
+        },
+        {
+          "algorithm": "AAR (Adaptive Accessibility Routing)",
+          "successRate": 1,
+          "avgLength": 1093.8139999999996,
+          "avgUnsuitable": 0,
+          "unsafeRouteRate": 0,
+          "avgUnknownRatio": 0.15295319440612307,
+          "avgCriteriaRate": 0.847046805593877,
+          "avgExpanded": 224.07,
+          "avgTimeMs": 0.6092273399999988
+        }
+      ]
+    }
+  }
+}

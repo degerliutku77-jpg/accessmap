@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; --sheet-peek: 172px; }
+html, body { height: 100%; }
+body { @apply bg-slate-100 text-navy-900 antialiased; -webkit-tap-highlight-color: transparent; }
+
+/* Klavye kullanıcıları için belirgin odak halkası (WCAG 2.4.7) */
+:focus-visible { outline: 3px solid #14b8a6; outline-offset: 2px; border-radius: 10px; }
+
+.skip-link { @apply sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[3000] focus:bg-white focus:px-4 focus:py-2 focus:rounded-lg focus:shadow-lg; }
+
+@layer components {
+  .btn { @apply inline-flex select-none items-center justify-center gap-2 rounded-xl px-4 min-h-[46px] text-[15px] font-semibold transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply btn bg-teal-600 text-white shadow-sm hover:bg-teal-700; }
+  .btn-navy { @apply btn bg-navy-900 text-white hover:bg-navy-800; }
+  .btn-ghost { @apply btn bg-white text-navy-800 border border-slate-200 hover:bg-slate-50 hover:border-slate-300; }
+  .btn-danger { @apply btn bg-red-700 text-white hover:bg-red-800; }
+  .btn-icon { @apply inline-grid place-items-center h-12 w-12 rounded-xl transition-colors; }
+  .card { @apply bg-white rounded-2xl border border-slate-200; }
+  .glass { @apply bg-white/95 backdrop-blur border border-slate-200/70 shadow-[0_4px_16px_-6px_rgba(5,13,31,.25)]; }
+  .label { @apply block text-sm font-semibold text-navy-800 mb-1.5; }
+  .input { @apply w-full rounded-xl border border-slate-300 bg-white px-4 min-h-[46px] text-navy-900 placeholder:text-slate-400 transition focus:border-teal-500 focus:shadow-glow focus:outline-none; }
+  .chip { @apply inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[.08em] text-slate-500; }
+  .skeleton { @apply relative overflow-hidden rounded-xl bg-slate-200 after:absolute after:inset-0 after:-translate-x-full after:animate-shimmer after:bg-gradient-to-r after:from-transparent after:via-white/60 after:to-transparent; }
+}
+
+/* Leaflet */
+.leaflet-container { font: inherit; background: #e8eef5; }
+.leaflet-div-icon { background: transparent; border: none; }
+/* Rota renkleri öne çıksın diye altlık hafif soluk */
+.map-muted .leaflet-tile-pane { filter: saturate(.55) brightness(1.04) contrast(.95); }
+.leaflet-control-zoom { border: none !important; box-shadow: 0 10px 30px -10px rgba(5,13,31,.35) !important; border-radius: 16px !important; overflow: hidden; }
+.leaflet-control-zoom a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 20px !important; color: #0b1a3a !important; }
+@media (max-width: 1023px) {
+  .leaflet-control-zoom { display: none; }
+  /* OSM atfı her zaman görünür kalsın: alt panelin hemen üstüne taşınır */
+  .leaflet-bottom { bottom: var(--sheet-h, 0px); transition: bottom .3s; }
+}
+.leaflet-control-attribution { border-radius: 10px 0 0 0; font-size: 10px; }
+.leaflet-tooltip { border-radius: 12px; border: none; box-shadow: 0 8px 24px -8px rgba(5,13,31,.35); padding: 8px 10px; font-weight: 500; }
+
+/* Hareket azaltma tercihine saygı (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Erişilebilirlik ayarları ---------- */
+html.a11y-large { font-size: 118%; }
+html.a11y-contrast .text-slate-400,
+html.a11y-contrast .text-slate-500,
+html.a11y-contrast .text-slate-600 { color: #0f172a !important; }
+html.a11y-contrast .glass,
+html.a11y-contrast .card { background: #fff !important; border: 2px solid #0f172a !important; backdrop-filter: none !important; }
+html.a11y-contrast .leaflet-overlay-pane path { stroke-width: 7px; stroke-opacity: 1; }
+html.a11y-contrast :focus-visible { outline: 4px solid #facc15 !important; outline-offset: 2px; }
+/* Navigasyon / uyarı bandı: yeni mesajda yanıp söner (işitme engelliler için görsel işaret) */
+@keyframes nav-flash { 0%, 100% { filter: none; } 25% { filter: brightness(1.6); } 50% { filter: none; } 75% { filter: brightness(1.4); } }
+.nav-flash { animation: nav-flash 0.9s ease-out 1; }
+@media (prefers-reduced-motion: reduce) { .nav-flash { animation: none; } }
