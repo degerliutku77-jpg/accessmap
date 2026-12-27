@@ -1,5 +1,6 @@
 "use client";
 import { Bell, Contrast, Mic, Play, Type, Vibrate, Volume2, X } from "lucide-react";
+import { LangSwitch } from "@/components/ui/LangSwitch";
 import { recognitionSupported, setA11y, speak, speechSupported, useA11y, useTurkishVoices } from "@/lib/client/voice";
 
 function Toggle({ on, onChange, label, desc, Icon, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; desc: string; Icon: typeof Volume2; disabled?: boolean }) {
@@ -28,6 +29,7 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
         <h2 className="text-base font-bold text-navy-900">Erişilebilirlik</h2>
         <button className="btn-icon h-9 w-9 hover:bg-slate-100" onClick={onClose} aria-label="Kapat"><X className="h-5 w-5" /></button>
       </div>
+      <div className="px-2.5 pb-2"><LangSwitch /></div>
       <Toggle Icon={Volume2} label="Sesli rehber" desc={tts ? "Rota, uyarılar ve yönergeler Türkçe okunur" : "Bu tarayıcı sesli okumayı desteklemiyor"} on={s.voice} disabled={!tts}
         onChange={(v) => { setA11y({ voice: v }); if (v) speak("Sesli rehber açık.", { force: true }); }} />
       {s.voice && (

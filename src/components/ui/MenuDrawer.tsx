@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { LangSwitch } from "./LangSwitch";
 import { X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { NAV_LINKS } from "../NavBar";
@@ -62,7 +63,9 @@ export function MenuDrawer({ open, onClose, mode, onMode }: { open: boolean; onC
           ))}
         </ul>
 
-        <div className="mx-5 mt-8 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
+        <div className="mx-5 mt-6"><LangSwitch dark /></div>
+
+        <div className="mx-5 mt-5 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
           <p className="eyebrow !text-teal-300">Veri kaynağı</p>
           <div className="mt-2"><ModeSwitch mode={mode} onChange={(m) => { onMode(m); onClose(); }} /></div>
           <p className="mt-2 text-xs leading-relaxed text-slate-300">

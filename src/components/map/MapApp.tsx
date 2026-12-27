@@ -308,7 +308,8 @@ export function MapApp() {
     setSnap((s) => (s === "peek" ? "half" : s));
   };
 
-  const locate = (asStart = false) => {
+  /** Konumu bulur. asStart: başlangıç yapar; dest verilirse rotayı hemen hesaplar. */
+  const locate = (asStart = false, dest?: NamedPt) => {
     if (!navigator.geolocation) return showToast("Tarayıcınız konum özelliğini desteklemiyor.", "error");
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -318,12 +319,23 @@ export function MapApp() {
         setUserLoc(p);
         if (dataMode === "demo" && haversine(p, { lat: DEMO_CENTER[0], lng: DEMO_CENTER[1] }) > 3000) {
           showToast("Konumunuz demo bölgesinin (Yalova) dışında. Gerçek veri için Türkiye moduna geçin.");
+          if (dest) setPoint("end", dest);
           return;
         }
         setFly({ lat: p.lat, lng: p.lng, zoom: 17, key: Date.now() });
-        if (asStart) setPoint("start", { lat: p.lat, lng: p.lng, label: "Konumunuz" });
+        const me = { lat: p.lat, lng: p.lng, label: "Konumunuz" };
+        if (asStart && dest) {
+          setStart(me);
+          setEnd(dest);
+          setPick(null);
+          computeRoute(me, dest);
+        } else if (asStart) setPoint("start", me);
       },
-      () => { setLocating(false); showToast("Konum izni verilmedi veya konum alınamadı.", "error"); },
+      () => {
+        setLocating(false);
+        showToast("Konum izni verilmedi veya konum alınamadı.", "error");
+        if (dest) setPoint("end", dest); // konum yoksa başlangıç haritadan seçilir
+      },
       { enableHighAccuracy: true, timeout: 12000 },
     );
   };
@@ -428,9 +440,15 @@ export function MapApp() {
           </span>
         </button>
         {which === "start" && (
-          <button className="btn-icon h-11 w-11 shrink-0 text-teal-600 hover:bg-white" onClick={() => locate(true)} aria-label="Konumumu başlangıç yap">
-            {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
-          </button>
+          p ? (
+            <button className="btn-icon h-11 w-11 shrink-0 text-teal-600 hover:bg-white" onClick={() => locate(true)} aria-label="Konumumu başlangıç yap">
+              {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <Crosshair className="h-5 w-5" />}
+            </button>
+          ) : (
+            <button className="mr-1.5 flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-teal-600 px-3 text-[13px] font-bold text-white shadow-sm hover:bg-teal-700" onClick={() => locate(true)} aria-label="Konumumu başlangıç yap">
+              {locating ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Crosshair className="h-4 w-4" aria-hidden />} Konumum
+            </button>
+          )
         )}
         {which === "end" && (
           <button className="btn-icon h-11 w-11 shrink-0 text-slate-500 hover:bg-white disabled:opacity-30" onClick={swap} disabled={!start && !end} aria-label="Başlangıç ve varışı yer değiştir">
@@ -569,7 +587,8 @@ export function MapApp() {
               setEnd(p);
               setPick(null);
               computeRoute(s, p);
-            } else setPoint("end", p);
+            } else if (!start) locate(true, p); // başlangıç yoksa şu anki konum başlangıç olur
+            else setPoint("end", p);
           }}
         >
           <Navigation className="h-4 w-4" aria-hidden /> Buraya git

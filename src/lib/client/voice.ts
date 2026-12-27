@@ -8,6 +8,7 @@
  * - Ayarlar yalnızca bu cihazda (localStorage) saklanır.
  */
 import { useSyncExternalStore } from "react";
+import { getLang, speechLang, tr } from "@/lib/i18n";
 
 export interface A11ySettings {
   /** Sesli rehber (konuşma) */
@@ -94,19 +95,22 @@ if (typeof window !== "undefined" && "speechSynthesis" in window) {
   window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
 }
 
+/** Arayüz dilindeki sesler (Türkçe ya da İngilizce) */
+const langMatch = (v: SpeechSynthesisVoice) => v.lang?.toLowerCase().replace("_", "-").startsWith(getLang());
+
 /** Ses kalitesi puanı: sinirsel/doğal sesler > gelişmiş > Google > diğer */
 function voiceScore(v: SpeechSynthesisVoice): number {
   let s = 0;
   if (/natural|neural|online/i.test(v.name)) s += 50;
   if (/premium|enhanced|gelişmiş|siri/i.test(v.name)) s += 40;
   if (/google/i.test(v.name)) s += 30;
-  if (v.lang?.toLowerCase() === "tr-tr") s += 5;
+  if (v.lang?.toLowerCase().replace("_", "-") === speechLang().toLowerCase()) s += 5;
   return s;
 }
 
 /** Cihazdaki Türkçe sesler, en doğal olan başta */
 export function turkishVoices(): SpeechSynthesisVoice[] {
-  return voiceCache.filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("tr")).sort((a, b) => voiceScore(b) - voiceScore(a));
+  return voiceCache.filter(langMatch).sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
 export function useTurkishVoices(): SpeechSynthesisVoice[] {
@@ -119,7 +123,7 @@ export function useTurkishVoices(): SpeechSynthesisVoice[] {
     },
     () => voiceCache,
     () => voiceCache,
-  ).filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("tr")).sort((a, b) => voiceScore(b) - voiceScore(a));
+  ).filter(langMatch).sort((a, b) => voiceScore(b) - voiceScore(a));
 }
 
 function pickVoice(): SpeechSynthesisVoice | undefined {
@@ -190,10 +194,10 @@ export function speak(text: string, opts: { interrupt?: boolean; force?: boolean
   if (opts.interrupt !== false) synth.cancel();
   const voice = pickVoice();
   // Cümle cümle okut: daha doğal duraklar ve uzun metinlerde bazı tarayıcıların kesilme hatasını önler.
-  const parts = speechText(text).split(/(?<=[.!?…])\s+/).filter(Boolean);
+  const parts = speechText(tr(text)).split(/(?<=[.!?…])\s+/).filter(Boolean);
   const utterances = parts.map((part) => {
     const u = new SpeechSynthesisUtterance(part);
-    u.lang = voice?.lang ?? "tr-TR";
+    u.lang = voice?.lang ?? speechLang();
     if (voice) u.voice = voice;
     u.rate = s.rate;
     u.pitch = 1;
@@ -277,7 +281,7 @@ export function listenOnce(): { promise: Promise<string>; cancel: () => void } {
   const w = window as unknown as Record<string, new () => Recognition>;
   const Ctor = w.SpeechRecognition || w.webkitSpeechRecognition;
   const rec = new Ctor();
-  rec.lang = "tr-TR";
+  rec.lang = speechLang();
   rec.interimResults = false;
   rec.maxAlternatives = 1;
   const promise = new Promise<string>((resolve, reject) => {

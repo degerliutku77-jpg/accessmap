@@ -1,5 +1,6 @@
 "use client";
 import { Download, RefreshCw, Upload } from "lucide-react";
+import { tr } from "@/lib/i18n";
 import { useState } from "react";
 
 /** CSV / GeoJSON saha verisi içe aktarma + demo verisine sıfırlama */
@@ -13,7 +14,7 @@ export function ImportTab({ onDone }: { onDone: () => void }) {
   async function upload(e: React.FormEvent) {
     e.preventDefault();
     if (!file) return;
-    if (replace && !confirm("Seçilen kaynaktaki mevcut segmentler silinip bu dosyayla değiştirilecek. Emin misiniz?")) return;
+    if (replace && !confirm(tr("Seçilen kaynaktaki mevcut segmentler silinip bu dosyayla değiştirilecek. Emin misiniz?"))) return;
     setBusy(true);
     const fd = new FormData();
     fd.set("file", file);
@@ -30,7 +31,7 @@ export function ImportTab({ onDone }: { onDone: () => void }) {
     const msg = clearOsm
       ? "Saha verisi, bildirimler VE indirilmiş OSM önbelleği silinecek; demo verisi yeniden yüklenecek. Emin misiniz?"
       : "Saha verisi ve bildirimler silinip demo verisi yeniden yüklenecek (OSM önbelleği korunur). Emin misiniz?";
-    if (!confirm(msg)) return;
+    if (!confirm(tr(msg))) return;
     await fetch("/api/admin/reset", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clearOsm }) });
     setResult({ ok: true, text: clearOsm ? "Tüm veri sıfırlandı, demo yeniden yüklendi." : "Demo verisi yeniden yüklendi, OSM önbelleği korundu." });
     onDone();

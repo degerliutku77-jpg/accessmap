@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { I18nBoot } from "@/components/I18nBoot";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { NavBar } from "@/components/NavBar";
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="tr" className={font.variable}>
       <body className="flex min-h-[100dvh] flex-col">
         <a href="#main" className="skip-link">İçeriğe geç</a>
+        <I18nBoot />
         <NavBar />
         <main id="main" className="flex flex-1 flex-col">{children}</main>
       </body>

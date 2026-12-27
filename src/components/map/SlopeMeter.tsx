@@ -166,7 +166,7 @@ export function SlopeMeter({ segment, profile, onClose, onSaved }: {
           <input id="width" inputMode="decimal" placeholder="ör. 1,2" value={width} onChange={(e) => setWidth(e.target.value)}
             className="mt-1 h-11 w-full rounded-xl border border-slate-300 px-3 text-[15px]" />
           <button className="btn-primary mt-3 w-full !min-h-[52px]" onClick={save} disabled={saving}>
-            {saving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Check className="h-5 w-5" aria-hidden />} %{fmt(maxSlope!)} eğimi kaydet
+            {saving ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Check className="h-5 w-5" aria-hidden />} {`%${fmt(maxSlope!)} eğimi kaydet`}
           </button>
           <p className="mt-2 text-xs text-slate-500">Kullanıcı ölçümü olarak kaydedilir (veri güveni %60). Yönetici doğrulayınca saha verisi sayılır. Doğrulanmış yollar yalnızca yönetici tarafından değiştirilebilir.</p>
         </div>
