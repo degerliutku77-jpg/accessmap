@@ -1,6 +1,6 @@
 "use client";
-import { Contrast, Mic, Type, Vibrate, Volume2, X } from "lucide-react";
-import { recognitionSupported, setA11y, speak, speechSupported, useA11y } from "@/lib/client/voice";
+import { Bell, Contrast, Mic, Play, Type, Vibrate, Volume2, X } from "lucide-react";
+import { recognitionSupported, setA11y, speak, speechSupported, useA11y, useTurkishVoices } from "@/lib/client/voice";
 
 function Toggle({ on, onChange, label, desc, Icon, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; desc: string; Icon: typeof Volume2; disabled?: boolean }) {
   return (
@@ -20,6 +20,8 @@ function Toggle({ on, onChange, label, desc, Icon, disabled }: { on: boolean; on
 export function A11yPanel({ onClose }: { onClose: () => void }) {
   const s = useA11y();
   const tts = speechSupported();
+  const voices = useTurkishVoices();
+  const sample = () => speak("Merhaba, ben ACCESSMAP. Elli metre sonra sağa dönün, ışıklı yaya geçidinden karşıya geçin.", { force: true, earcon: "turn" });
   return (
     <div role="dialog" aria-label="Erişilebilirlik ayarları" className="glass w-[min(92vw,360px)] rounded-2xl p-3 shadow-float">
       <div className="mb-1 flex items-center justify-between px-1">
@@ -29,12 +31,31 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
       <Toggle Icon={Volume2} label="Sesli rehber" desc={tts ? "Rota, uyarılar ve yönergeler Türkçe okunur" : "Bu tarayıcı sesli okumayı desteklemiyor"} on={s.voice} disabled={!tts}
         onChange={(v) => { setA11y({ voice: v }); if (v) speak("Sesli rehber açık.", { force: true }); }} />
       {s.voice && (
-        <div className="px-2.5 pb-2">
+        <div className="space-y-2 px-2.5 pb-2">
+          {voices.length > 0 ? (
+            <div>
+              <label htmlFor="voice" className="text-xs font-semibold text-slate-700">Ses</label>
+              <div className="mt-1 flex gap-2">
+                <select id="voice" value={s.voiceURI} onChange={(e) => setA11y({ voiceURI: e.target.value })}
+                  className="h-11 min-w-0 flex-1 rounded-xl border border-slate-300 bg-white px-2 text-sm">
+                  <option value="">En doğal ses (otomatik): {voices[0].name}</option>
+                  {voices.map((v) => <option key={v.voiceURI} value={v.voiceURI}>{v.name}</option>)}
+                </select>
+                <button className="btn-icon h-11 w-11 shrink-0 bg-teal-600 text-white hover:bg-teal-700" onClick={sample} aria-label="Sesi dene"><Play className="h-5 w-5" /></button>
+              </div>
+            </div>
+          ) : (
+            <p className="rounded-xl bg-amber-50 p-2 text-xs text-amber-900">
+              Cihazınızda Türkçe ses bulunamadı. Telefon ayarlarından (Erişilebilirlik / Metin okuma) Türkçe ses paketini indirirseniz daha doğal okunur.
+              <button className="ml-1 font-bold underline" onClick={sample}>Sesi dene</button>
+            </p>
+          )}
           <label htmlFor="rate" className="flex justify-between text-xs font-semibold text-slate-700"><span>Konuşma hızı</span><span>{s.rate.toFixed(1)}×</span></label>
           <input id="rate" type="range" min={0.6} max={1.6} step={0.1} value={s.rate} className="w-full accent-teal-600"
             onChange={(e) => setA11y({ rate: Number(e.target.value) })} onPointerUp={() => speak("Konuşma hızı böyle.", { force: true })} />
         </div>
       )}
+      <Toggle Icon={Bell} label="Uyarı tonları" desc="Mesajdan önce kısa ton: dönüş, tehlike ve varış farklı çalar" on={s.earcons} onChange={(v) => setA11y({ earcons: v })} />
       <Toggle Icon={Vibrate} label="Titreşimli uyarı" desc="Dönüş ve tehlikelerde telefon titrer (işitme engelliler için)" on={s.vibrate} onChange={(v) => setA11y({ vibrate: v })} />
       <Toggle Icon={Type} label="Büyük yazı" desc="Tüm metinleri büyütür" on={s.largeText} onChange={(v) => setA11y({ largeText: v })} />
       <Toggle Icon={Contrast} label="Yüksek kontrast" desc="Daha koyu yazı, belirgin kenarlar ve kalın yol çizgileri" on={s.highContrast} onChange={(v) => setA11y({ highContrast: v })} />

@@ -32,8 +32,8 @@ export function NavBanner({ steps, onStop, onPosition }: {
   const posCb = useRef(onPosition);
   posCb.current = onPosition;
 
-  const say = (text: string, pattern: number[] = [120, 80, 120]) => {
-    speak(text, { force: true });
+  const say = (text: string, pattern: number[] = [120, 80, 120], earcon: "turn" | "warning" | "success" = "turn") => {
+    speak(text, { force: true, earcon });
     vibrate(pattern);
     setFlash((f) => f + 1);
   };
@@ -60,7 +60,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
         setOffRoute(isOff);
         if (isOff && Date.now() - lastOff.current > 30_000) {
           lastOff.current = Date.now();
-          say("Rotadan çıktınız. Rotaya geri dönün ya da yeni rota hesaplayın.", [300, 120, 300, 120, 300]);
+          say("Rotadan çıktınız. Rotaya geri dönün ya da yeni rota hesaplayın.", [300, 120, 300, 120, 300], "warning");
         }
         let next = ins.findIndex((x, i) => i > 0 && x.at > along + 3);
         if (next < 0) next = ins.length - 1;
@@ -70,7 +70,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
         if (remaining <= APPROACH_M && !announced.current.has(next)) {
           announced.current.add(next);
           const x = ins[next];
-          say(x.kind === "arrive" ? "Varış noktasına ulaştınız." : `${spokenDistance(remaining)} sonra ${lowerFirst(x.text)}`, x.kind === "arrive" ? [80, 60, 80, 60, 300] : [120, 80, 120]);
+          say(x.kind === "arrive" ? "Varış noktasına ulaştınız." : `${spokenDistance(remaining)} sonra ${lowerFirst(x.text)}`, x.kind === "arrive" ? [80, 60, 80, 60, 300] : [120, 80, 120], x.kind === "arrive" ? "success" : x.warning ? "warning" : "turn");
         }
       },
       () => setGps("off"),

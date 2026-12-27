@@ -22,10 +22,14 @@ export interface A11ySettings {
   highContrast: boolean;
   /** Kullanıcı ayarlara dokundu mu (profil seçimine göre otomatik açmayı engeller) */
   touched: boolean;
+  /** Seçilen ses (boş: en doğal Türkçe ses otomatik seçilir) */
+  voiceURI: string;
+  /** Mesajlardan önce kısa uyarı tonu */
+  earcons: boolean;
 }
 
 const KEY = "accessmap.a11y.v1";
-const DEFAULTS: A11ySettings = { voice: false, rate: 1, vibrate: true, largeText: false, highContrast: false, touched: false };
+const DEFAULTS: A11ySettings = { voice: false, rate: 1, vibrate: true, largeText: false, highContrast: false, touched: false, voiceURI: "", earcons: true };
 let current: A11ySettings = DEFAULTS;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -76,9 +80,93 @@ export function useA11y(): A11ySettings {
 
 export const speechSupported = () => typeof window !== "undefined" && "speechSynthesis" in window;
 
-function turkishVoice(): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  return voices.find((v) => v.lang?.toLowerCase().startsWith("tr"));
+/* ---------- Ses seçimi: en doğal Türkçe ses ---------- */
+
+let voiceCache: SpeechSynthesisVoice[] = [];
+const voiceListeners = new Set<() => void>();
+function refreshVoices() {
+  voiceCache = window.speechSynthesis.getVoices();
+  voiceListeners.forEach((l) => l());
+}
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  refreshVoices();
+  // Tarayıcılar ses listesini geç yükler; yüklenmeden konuşulursa yanlış dilde ses seçilebilir.
+  window.speechSynthesis.addEventListener?.("voiceschanged", refreshVoices);
+}
+
+/** Ses kalitesi puanı: sinirsel/doğal sesler > gelişmiş > Google > diğer */
+function voiceScore(v: SpeechSynthesisVoice): number {
+  let s = 0;
+  if (/natural|neural|online/i.test(v.name)) s += 50;
+  if (/premium|enhanced|gelişmiş|siri/i.test(v.name)) s += 40;
+  if (/google/i.test(v.name)) s += 30;
+  if (v.lang?.toLowerCase() === "tr-tr") s += 5;
+  return s;
+}
+
+/** Cihazdaki Türkçe sesler, en doğal olan başta */
+export function turkishVoices(): SpeechSynthesisVoice[] {
+  return voiceCache.filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("tr")).sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+export function useTurkishVoices(): SpeechSynthesisVoice[] {
+  return useSyncExternalStore(
+    (cb) => {
+      voiceListeners.add(cb);
+      return () => {
+        voiceListeners.delete(cb);
+      };
+    },
+    () => voiceCache,
+    () => voiceCache,
+  ).filter((v) => v.lang?.toLowerCase().replace("_", "-").startsWith("tr")).sort((a, b) => voiceScore(b) - voiceScore(a));
+}
+
+function pickVoice(): SpeechSynthesisVoice | undefined {
+  const list = turkishVoices();
+  const chosen = getA11y().voiceURI;
+  return (chosen && list.find((v) => v.voiceURI === chosen)) || list[0];
+}
+
+/* ---------- Uyarı tonları (earcon): Web Audio ile üretilir, dosya gerekmez ---------- */
+
+export type Earcon = "info" | "turn" | "warning" | "success";
+const TONES: Record<Earcon, [number, number][]> = {
+  info: [[740, 0.12]],
+  turn: [[660, 0.1], [880, 0.16]],
+  warning: [[440, 0.16], [0, 0.06], [440, 0.2]],
+  success: [[523, 0.1], [659, 0.1], [784, 0.2]],
+};
+let audioCtx: AudioContext | null = null;
+
+/** Kısa, yumuşak uyarı tonu çalar; tonun süresini (ms) döndürür. */
+export function playEarcon(kind: Earcon): number {
+  if (!getA11y().earcons || typeof window === "undefined") return 0;
+  try {
+    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!Ctx) return 0;
+    audioCtx ??= new Ctx();
+    if (audioCtx.state === "suspended") void audioCtx.resume();
+    let t = audioCtx.currentTime + 0.02;
+    for (const [freq, dur] of TONES[kind]) {
+      if (freq > 0) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.18, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      }
+      t += dur;
+    }
+    return Math.round((t - audioCtx.currentTime) * 1000);
+  } catch {
+    return 0;
+  }
 }
 
 /** Yol adı kısaltmalarını ve sembolleri seslendirmeye uygun hâle getirir. */
@@ -95,17 +183,27 @@ export function speechText(text: string): string {
 }
 
 /** Metni sesli okur (sesli rehber kapalıysa bir şey yapmaz). */
-export function speak(text: string, opts: { interrupt?: boolean; force?: boolean } = {}): SpeechSynthesisUtterance | null {
+export function speak(text: string, opts: { interrupt?: boolean; force?: boolean; earcon?: Earcon } = {}): SpeechSynthesisUtterance | null {
   const s = getA11y();
   if ((!s.voice && !opts.force) || !speechSupported() || !text) return null;
-  const u = new SpeechSynthesisUtterance(speechText(text));
-  u.lang = "tr-TR";
-  const v = turkishVoice();
-  if (v) u.voice = v;
-  u.rate = s.rate;
-  if (opts.interrupt !== false) window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(u);
-  return u;
+  const synth = window.speechSynthesis;
+  if (opts.interrupt !== false) synth.cancel();
+  const voice = pickVoice();
+  // Cümle cümle okut: daha doğal duraklar ve uzun metinlerde bazı tarayıcıların kesilme hatasını önler.
+  const parts = speechText(text).split(/(?<=[.!?…])\s+/).filter(Boolean);
+  const utterances = parts.map((part) => {
+    const u = new SpeechSynthesisUtterance(part);
+    u.lang = voice?.lang ?? "tr-TR";
+    if (voice) u.voice = voice;
+    u.rate = s.rate;
+    u.pitch = 1;
+    return u;
+  });
+  const delay = opts.earcon ? playEarcon(opts.earcon) : 0;
+  const start = () => utterances.forEach((u) => synth.speak(u));
+  if (delay > 0) setTimeout(start, delay + 60);
+  else start();
+  return utterances[utterances.length - 1] ?? null;
 }
 
 export function stopSpeaking() {
@@ -139,7 +237,8 @@ let seq = 0;
  */
 export function announce(text: string, level: AnnounceLevel = "info", title?: string) {
   const a: Announcement = { id: ++seq, text, level, title };
-  speak(text);
+  if (getA11y().voice) speak(text, { earcon: level });
+  else if (level === "turn" || level === "warning") playEarcon(level);
   vibrate(PATTERN[level]);
   announceListeners.forEach((l) => l(a));
 }
