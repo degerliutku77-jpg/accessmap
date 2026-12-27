@@ -34,10 +34,12 @@ All limits can be adjusted by the user on the profile page.
 3. Tapping a segment shows a 0–100 accessibility score with factor-level reasons, or **"Uncertain"** when too little is known.
 4. Users report obstacles in 8 categories with an optional photo. Unverified reports only add a warning and a cost; only administrator-verified reports change the data. A single false report cannot block a route.
 5. An admin dashboard shows statistics, a moderation queue, user management, and CSV / GeoJSON import of field measurements.
-6. **Sensory accessibility:** profiles for blind/low-vision and deaf/hard-of-hearing users. Turn-by-turn directions are generated from the route geometry and shown as text, read aloud in Turkish and used for GPS-based voice navigation; every spoken message is also shown as a large visual banner and signalled by vibration. Large-text and high-contrast modes are available.
+6. **Sensory accessibility:** profiles for blind/low-vision and deaf/hard-of-hearing users. Turn-by-turn directions are generated from the route geometry and shown as text, read aloud (the most natural installed voice is chosen automatically, with short alert tones before turns, hazards and arrival) and used for GPS-based voice navigation; every spoken message is also shown as a large visual banner. A **vibration language** lets users navigate without looking or listening: left = 2 short, right = 1 long, straight = 1 short, U-turn = 2 long, hazard = 5 rapid, arrival = 2 short + 1 long, off route = 3 long (Android browsers; iOS Safari has no web vibration). Large-text and high-contrast modes are available.
 7. **Phone-based slope measurement:** users place the phone on a ramp; the slope is computed from the gravity vector of the accelerometer (tan θ = √(ax²+ay²)/|az|, independent of the phone's rotation on the surface). The steepest of several readings is stored as a user measurement with 60% reliability; it cannot overwrite administrator-verified data. This directly addresses the missing-data problem (Section 9.3).
-8. **Single-file delivery:** the same code is also built into one HTML file (database in the browser via SQLite/WebAssembly), published as a web link.
-9. Two data modes: **Turkey (OSM)**, downloaded on demand for the visible area anywhere in Turkey, and **Demo (Yalova)**, a labelled synthetic network used for testing and as a backup demo.
+8. **Accessible places:** wheelchair-accessible toilets, elevators and disabled parking are downloaded from OpenStreetMap together with the path network. Accessibility is taken only from explicit OSM tags (`wheelchair`, `toilets:wheelchair`, `capacity:disabled`); without a tag the place is shown as unknown.
+9. **Turkish / English interface:** a translation layer (dictionary + patterns for sentences with numbers) translates the interface, directions and spoken guidance; the language follows the browser and can be switched in the menu. Place and street names are not translated.
+10. **Single-file delivery:** the same code is also built into one HTML file (database in the browser via SQLite/WebAssembly), published as a web link.
+11. Two data modes: **Turkey (OSM)**, downloaded on demand for the visible area anywhere in Turkey, and **Demo (Yalova)**, a labelled synthetic network used for testing and as a backup demo.
 
 ## 4. Methodology and design principles
 
@@ -137,13 +139,16 @@ Generative AI (Claude, via Claude Code) was used substantially for code, tests a
 ## 9. Testing and results
 
 ### 9.1 Automated tests
-75 unit tests in 7 files (`npx vitest run`, all passing):
+84 unit tests in 9 files (`npx vitest run`, all passing):
 - status rules: unknown is never green, known violation outranks missing data, profile-dependent results
 - routing: A* and Dijkstra find equal cost, A* expands fewer nodes, red is never traversed, costs ≥ length, infeasible case returns a diagnostic route, AAR prefers a measured route and explains it
 - scoring: "Uncertain" instead of zero, unmeasured factors don't lower the mean, hard-failure cap
 - reports and import: pending reports don't block, verified road works do, CSV/GeoJSON parsing and validation
 - slope measurement: tilt formula independent of phone rotation, calibration, rejection of unstable readings; user measurements stored with low reliability and refused on verified segments
 - guidance and sensory profiles: turn classification, merged instructions, warnings, route progress, stairs/crossing rules for blind and deaf users
+- vibration language: every pattern is distinct, slight turns use the main turn pattern, hazard pattern follows the turn
+- English interface: dictionary and pattern translation of reasons, announcements and generated directions; untranslatable names are kept unchanged
+- accessible places: OSM tags mapped to toilet/elevator/parking, accessibility only from explicit tags, place queries do not leak into the path network
 - OSM: tile coverage, splitting at junctions, stairs detection, joining neighbouring tiles, retry with exponential backoff
 
 End-to-end scenarios (route, segment detail, report, layers, search, admin, benchmark, profile) were run with a scripted headless browser at phone (iPhone 13) and desktop (1440×900) sizes without errors.
@@ -176,13 +181,16 @@ End-to-end scenarios (route, segment detail, report, layers, search, admin, benc
 - No user study with wheelchair users has been conducted yet.
 - The admin panel has no authentication; it demonstrates the workflow and must not be published as is.
 - The first download of an area depends on the public Overpass service and can take tens of seconds; the basemap and place search need internet.
-- Indoor routes, elevators and public transport are not modelled.
+- Indoor routes and public transport are not modelled; elevators are shown as places, but their operating status is unknown.
+- Vibration guidance does not work in iOS browsers; real-device testing of voice, vibration and the slope sensor is still pending.
+- The phone slope measurement has not been compared with a professional inclinometer yet.
 
 **Future work**
 - Field measurement campaigns (slope, width) with municipalities and associations, imported via CSV/GeoJSON.
 - User testing to calibrate limits and weights.
-- Authentication and moderation roles; English interface.
-- Elevator status and public transport stops.
+- Authentication and moderation roles.
+- Validating phone slope readings against a digital inclinometer on real ramps.
+- Elevator out-of-order status (via verified reports) and accessible public transport stops.
 
 ## References
 1. OpenStreetMap contributors. OpenStreetMap data, ODbL 1.0. https://www.openstreetmap.org/copyright

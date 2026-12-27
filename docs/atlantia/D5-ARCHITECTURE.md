@@ -119,7 +119,7 @@ The domain logic in `src/lib/routing` has **no database, network or UI dependenc
 - **Separation of responsibilities:** pure logic (`lib/routing`) / data access (`lib/data`, `lib/osm`) / HTTP (`app/api`) / UI (`components`).
 - **Input validation:** profiles are clamped by `sanitizeProfile`; bbox and points are validated (`lib/api/params.ts`); uploads limited to 5 MB JPG/PNG/WebP.
 - **Error handling:** Overpass failures do not crash the app; cached data is served with a warning and a retry button. Routing returns explicit errors (too far, outside Türkiye, snap distance).
-- **Tests:** 75 unit tests (Vitest) for assessment, cost/routing optimality, AAR ranking, scoring, data import, report overlay, OSM conversion, tile stitching and Overpass retry.
+- **Tests:** 84 unit tests (Vitest) for assessment, phone slope measurement, guidance, vibration patterns, English translation, accessible places, cost/routing optimality, AAR ranking, scoring, data import, report overlay, OSM conversion, tile stitching and Overpass retry.
 - **Measurement:** `npm run benchmark` compares classic Dijkstra, accessibility Dijkstra, A* and AAR on 100 random pairs (seed 42) on the demo network.
 - **No secrets** in code (SW01.4.2): no API keys are needed; Overpass endpoint is configurable by environment variable.
 

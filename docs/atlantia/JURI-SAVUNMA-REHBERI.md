@@ -15,6 +15,11 @@ Bu belge takımın çalışması içindir, jüriye teslim edilmez. Sunum ve soru
 | 1:45–2:30 | Öğrenci 3 | **Algoritma:** Maliyet fonksiyonu ve AAR (aşağıda). Algoritma Testi sayfasındaki karşılaştırma tablosunu gösterin. |
 | 2:30–3:00 | Öğrenci 1 | **Türkiye modu** (önceden önbelleğe alınmış bir şehir) + sınırlamalar + gelecek: saha ölçümü, belediye verisi. Kapanış cümlesi. |
 
+**Ek gösteriler (süre kalırsa, birini seçin):**
+- **Telefonla eğim ölçme:** bir yola dokun → "Eğimi telefonla ölç" → telefonu masadaki bir kitabın üstüne eğik koyun → ölç → kaydet → yolun rengi değişir.
+- **Görme engelli profili:** sesli navigasyonu başlatın; Android telefonda titreşim dilini (sol = 2 kısa, sağ = 1 uzun) gösterin.
+- **İngilizce:** menüden English seçin; yabancı jüri üyesine arayüzü kendi dilinde gösterin.
+
 **Eğer zaman kalırsa:** Engel bildir → yönetici panelinde onayla → aynı rota yeniden hesaplanınca değişir. Bu, en güçlü işlevsellik gösterisidir; provada süresini ölçün.
 
 **Sunumdan önce:**
@@ -119,8 +124,17 @@ Duyarlı web uygulaması; kurulum gerektirmez, telefonda da çalışır. Kural g
 **"Yapay zekâ kullandınız mı?"**
 Evet, beyanda (D6) açıkça yazdık. Hangi bölümler, nasıl… *(Burada her öğrenci kendi gerçek katkısını ve kodu nasıl incelediğini/test ettiğini anlatmalı. Bu cevabı danışmanınızla birlikte hazırlayın ve dürüst olun.)*
 
+**"Telefonla eğim ölçümü ne kadar doğru?"**
+Telefon ivmeölçeri yerçekimi yönünü ölçer; eğim = √(ax²+ay²)/|az|. Telefonun kendi sapması "Düzde sıfırla" ile düzeltilir, telefon oynarsa ölçüm reddedilir. **Profesyonel bir eğim ölçerle henüz karşılaştırmadık**; bu yüzden kullanıcı ölçümü düşük güvenle (%60) kaydedilir ve yönetici doğrulamadan saha verisi sayılmaz. *(Ekip: mümkünse bir rampada su terazisi uygulaması veya dijital eğim ölçerle karşılaştırma yapıp sonucu not edin; jüriye gerçek sayıyla cevap verirsiniz.)*
+
+**"Erişilebilir tuvalet/asansör bilgisi nereden geliyor, doğru mu?"**
+OpenStreetMap gönüllü verisinden; yalnızca açıkça girilmiş etiket (`wheelchair=yes/no`) kullanılır. Etiket yoksa "bilinmiyor" gösteririz, tahmin etmeyiz. Asansörün o an çalışıp çalışmadığını bilmiyoruz; "Asansör arızası" bildirim kategorisi bunun için var.
+
+**"Titreşim dili iPhone'da çalışıyor mu?"**
+Hayır, iPhone tarayıcıları web titreşimini desteklemiyor; Android'de Chrome ile çalışır. Uygulama bunu kullanıcıya açıkça söyler. iPhone'da sesli rehber ve görsel uyarılar kullanılır.
+
 **"Testleriniz neyi kanıtlıyor?"**
-75 birim testi: telefonla eğim ölçme, yol tarifi ve görme/işitme profil kuralları, renk kuralları, bilinmeyenin asla yeşil olmaması, A*'ın Dijkstra ile aynı maliyeti bulması, kırmızı segmentin hiç geçilmemesi, onaysız bildirimin rotayı kapatmaması, OSM dönüştürme, karo birleştirme, Overpass yeniden deneme. `npx vitest run` ile canlı çalıştırılabilir. Arayüz testi otomatik değil, elle ve tarayıcı betikleriyle yapıldı.
+84 birim testi: titreşim dili, İngilizce çeviri, erişilebilir mekanlar, telefonla eğim ölçme, yol tarifi ve görme/işitme profil kuralları, renk kuralları, bilinmeyenin asla yeşil olmaması, A*'ın Dijkstra ile aynı maliyeti bulması, kırmızı segmentin hiç geçilmemesi, onaysız bildirimin rotayı kapatmaması, OSM dönüştürme, karo birleştirme, Overpass yeniden deneme. `npx vitest run` ile canlı çalıştırılabilir. Arayüz testi otomatik değil, elle ve tarayıcı betikleriyle yapıldı.
 
 ---
 

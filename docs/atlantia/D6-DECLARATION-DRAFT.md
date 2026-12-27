@@ -37,6 +37,7 @@
 | @vitejs/plugin-react | 6.4 | MIT | React support for Vite |
 | vite-plugin-singlefile | 2.3 | MIT | Inlines the app into one HTML file |
 | Web Speech API | browser built-in | – | Text-to-speech and optional speech recognition |
+| Web Audio, Vibration and DeviceMotion APIs | browser built-in | – | Alert tones, vibration language, phone slope measurement |
 | Recharts | 3.11 | MIT | Charts (admin, benchmark) |
 | lucide-react | 1.94 | ISC | Icons |
 | Tailwind CSS, PostCSS, Autoprefixer | 3.4 / 8.5 / 10.7 | MIT | Styling |
