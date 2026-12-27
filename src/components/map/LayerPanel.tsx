@@ -10,7 +10,7 @@ export function LayerPanel({ layers, onChange, counts, onClose }: { layers: Laye
   const extra: [keyof Omit<Layers, "statuses">, string][] = [
     ["alternatives", "Alternatif rotalar"],
     ["classic", "Klasik Dijkstra rotası"],
-    ["pois", "Kamu alanları"],
+    ["pois", "Erişilebilir mekanlar"],
     ["reports", "Engel bildirimleri"],
   ];
   return (

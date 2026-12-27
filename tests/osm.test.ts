@@ -170,3 +170,36 @@ describe("Karo önbelleği (uçtan uca, bellek içi veritabanı)", () => {
     expect([...demo.segments.values()].every((s) => s.source === "demo")).toBe(true);
   });
 });
+
+describe("Erişilebilir mekanlar (OSM)", () => {
+  it("tuvalet, asansör ve engelli otoparkını tanır; erişilebilirliği yalnızca etikete göre belirler", async () => {
+    const { osmToPois } = await import("../src/lib/osm/overpass");
+    const pois = osmToPois([
+      { type: "node", id: 1, lat: 40, lon: 29, tags: { amenity: "toilets", wheelchair: "yes" } },
+      { type: "way", id: 2, center: { lat: 40.1, lon: 29.1 }, tags: { amenity: "toilets", "toilets:wheelchair": "no", name: "Park WC" } },
+      { type: "node", id: 3, lat: 40, lon: 29, tags: { amenity: "toilets", wheelchair: "limited" } },
+      { type: "node", id: 4, lat: 40, lon: 29, tags: { highway: "elevator" } },
+      { type: "node", id: 5, lat: 40, lon: 29, tags: { amenity: "parking_space", parking_space: "disabled" } },
+      { type: "way", id: 6, center: { lat: 40, lon: 29 }, tags: { amenity: "parking", "capacity:disabled": "0" } },
+      { type: "node", id: 7, lat: 40, lon: 29, tags: { amenity: "bench" } },
+      { type: "way", id: 8, tags: { amenity: "toilets", wheelchair: "yes" } },
+    ]);
+    expect(pois.map((p) => [p.id, p.kind, p.accessible])).toEqual([
+      ["osm-n1", "toilet", true],
+      ["osm-w2", "toilet", false],
+      ["osm-n3", "toilet", null],
+      ["osm-n4", "elevator", true],
+      ["osm-n5", "parking", true],
+      ["osm-w6", "parking", false],
+    ]);
+    expect(pois[1].name).toBe("Park WC");
+    expect(pois[0].name).toBe("Engelli tuvaleti");
+  });
+
+  it("sorgu mekanları yalnızca etiket ve merkezle ister (yol ağına karışmaz)", async () => {
+    const { buildQuery, osmToSegments } = await import("../src/lib/osm/overpass");
+    expect(buildQuery({ south: 40, west: 29, north: 40.01, east: 29.01 })).toContain("out tags center;");
+    const r = osmToSegments([{ type: "way", id: 9, tags: { amenity: "toilets" } } as never], { south: 39, west: 28, north: 41, east: 30 });
+    expect(r.segments).toHaveLength(0);
+  });
+});

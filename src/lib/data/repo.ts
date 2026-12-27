@@ -7,7 +7,7 @@
  */
 import { haversine, RoadGraph } from "../routing/graph";
 import type { CrossingType, DataSource, GraphNode, ObstacleInfo, ReportCategory, Segment, Surface } from "../routing/types";
-import { fetchOverpass, osmToSegments } from "../osm/overpass";
+import { fetchOverpass, osmToPois, osmToSegments } from "../osm/overpass";
 import { bboxSpan, tilesForBBox, unionBBox, type BBox } from "../osm/tiles";
 import { getDb, insertNetwork } from "./db";
 import { applyReports, type Report, type ReportStatus } from "./reportOverlay";
@@ -172,6 +172,10 @@ export function ensureTiles(b: BBox): Promise<EnsureResult> {
     );
     const { nodes, segments } = osmToSegments(elements, area, existing);
     const added = insertNetwork(d, nodes, segments);
+    const insPoi = d.prepare("INSERT OR REPLACE INTO pois (id, name, kind, lat, lng, accessible, source) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    d.transaction(() => {
+      for (const p of osmToPois(elements)) insPoi.run(p.id, p.name, p.kind, p.lat, p.lng, p.accessible === null ? null : p.accessible ? 1 : 0, p.source);
+    })();
     const mark = d.prepare("INSERT OR REPLACE INTO tiles (key, segment_count) VALUES (?, ?)");
     // Birleşik kutunun kapsadığı tüm karolar artık indirilmiş sayılır
     d.transaction(() => {
@@ -296,9 +300,17 @@ export function reviewReport(id: string, status: ReportStatus, reviewer: string)
 // ---------------------------------------------------------------------------
 // POI ve kullanıcılar
 // ---------------------------------------------------------------------------
-export function listPois(mode: DataMode = "all") {
-  const where = mode === "demo" ? "WHERE source = 'demo'" : mode === "osm" ? "WHERE source != 'demo'" : "";
-  return (getDb().prepare(`SELECT * FROM pois ${where}`).all() as Row[]).map((r) => ({ ...r, accessible: toBool(r.accessible) }));
+export function listPois(mode: DataMode = "all", bbox?: BBox) {
+  const conds: string[] = [];
+  const args: number[] = [];
+  if (mode === "demo") conds.push("source = 'demo'");
+  else if (mode === "osm") conds.push("source != 'demo'");
+  if (bbox) {
+    conds.push("lat BETWEEN ? AND ? AND lng BETWEEN ? AND ?");
+    args.push(bbox.south, bbox.north, bbox.west, bbox.east);
+  }
+  const where = conds.length ? `WHERE ${conds.join(" AND ")}` : "";
+  return (getDb().prepare(`SELECT * FROM pois ${where} LIMIT 1500`).all(...args) as Row[]).map((r) => ({ ...r, accessible: toBool(r.accessible) }));
 }
 
 export interface UserRow {

@@ -94,6 +94,11 @@ export function getDb(): Db {
   migrate(db);
   const count = (db.prepare("SELECT COUNT(*) c FROM nodes").get() as { c: number }).c;
   if (count === 0) seedDemo(db);
+  else {
+    // Sonradan eklenen demo mekanları eski veritabanlarına da ekle (mevcut kayıtlara dokunmaz)
+    const ins = db.prepare("INSERT OR IGNORE INTO pois (id, name, kind, lat, lng, accessible, source) VALUES (?, ?, ?, ?, ?, ?, ?)");
+    for (const p of generateDemoNetwork().pois) ins.run(p.id, p.name, p.kind, p.lat, p.lng, b01(p.accessible), p.source);
+  }
   return db;
 }
 

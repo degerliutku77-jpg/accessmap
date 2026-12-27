@@ -30,7 +30,7 @@ export const YALOVA_CENTER = { lat: 40.6549, lng: 29.2768 };
 export interface DemoPOI {
   id: string;
   name: string;
-  kind: "public" | "health" | "park" | "transport";
+  kind: "public" | "health" | "park" | "transport" | "toilet" | "elevator" | "parking";
   lat: number;
   lng: number;
   accessible: boolean | null;
@@ -142,6 +142,10 @@ export function generateDemoNetwork(seed = 2026) {
     poi("p4", "Otobüs durağı (demo)", "transport", 3, 1, null),
     poi("p5", "Kütüphane (demo)", "public", 5, 3, false),
     poi("p6", "İskele (demo)", "transport", 0, 9, true),
+    poi("p7", "Engelli tuvaleti (demo)", "toilet", 4, 6, true),
+    poi("p8", "Asansör (demo)", "elevator", 7, 2, true),
+    poi("p9", "Engelli otoparkı (demo)", "parking", 1, 6, true),
+    poi("p10", "Tuvalet (demo)", "toilet", 8, 5, false),
   ];
 
   return { nodes, segments, pois };

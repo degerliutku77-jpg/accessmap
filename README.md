@@ -29,6 +29,10 @@ titreşim, büyük yazı ve yüksek kontrast (haritadaki 🔊 düğmesi).
 
 **Konumdan başlama:** "Konumum" düğmesiyle başlangıç şu anki konum olur; "Buraya git" denildiğinde başlangıç seçilmemişse konum otomatik kullanılır. Başlangıç istenirse haritadan da seçilebilir.
 
+**Erişilebilir mekanlar:** Türkiye modunda OpenStreetMap'ten engelli tuvaletleri, asansörler ve engelli otoparkları yol verisiyle aynı istekte indirilir. Yeşil = uygun, kırmızı = uygun değil, gri = bilinmiyor; yalnızca OSM etiketine göre belirlenir, veri uydurulmaz.
+
+**Titreşim dili:** Sol = 2 kısa, sağ = 1 uzun, düz = 1 kısa, geri dön = 2 uzun, tehlike = 5 hızlı, varış = 2 kısa + 1 uzun, rotadan çıkış = 3 uzun (Android).
+
 **Telefonla eğim ölçme:** Bir yol parçasına dokunun → "Eğimi telefonla ölç". Telefon rampaya ekranı yukarı bakacak şekilde konur;
 ivmeölçerdeki yerçekimi vektöründen eğim hesaplanır (tanθ = √(ax²+ay²)/|az|). Birden çok ölçümün en diki kaydedilir. Kullanıcı ölçümü
 düşük güvenle (%60) saklanır, doğrulanmış yolları değiştiremez; yönetici onaylayınca saha verisi olur. Sensörsüz cihazda elle girilebilir.
@@ -63,7 +67,7 @@ npm run dev
 
 | Komut | Açıklama |
 |---|---|
-| `npm test` | 79 birim testini çalıştırır (algoritmalar, puanlama, içe aktarma, raporlar, OSM, karolar, yol tarifi ve profiller) |
+| `npm test` | 84 birim testini çalıştırır (algoritmalar, puanlama, içe aktarma, raporlar, OSM, karolar, yol tarifi ve profiller) |
 | `npm run build:standalone` | Tek dosyalık sürümü üretir → `dist-standalone/index.html` |
 | `npm run benchmark` | 3 profil × 100 rastgele çiftte algoritma karşılaştırması → `data/benchmark-results.json` |
 | `npm run osm:import` | Yalova yaya ağını OpenStreetMap'ten indirir → `data/yalova-osm.geojson` |
@@ -209,7 +213,7 @@ SQLite (`node:sqlite` / sql.js) · Vite (tek dosya) · Web Speech API · Rechart
 npm test
 ```
 
-79 test, 8 dosya: İngilizce arayüz, telefonla eğim ölçme, yol tarifi ve görme/işitme profilleri, Dijkstra ve A* eşdeğerliği (aynı optimal maliyet, A* daha az düğüm), farklı profillerle rota seçimi,
+84 test, 9 dosya: erişilebilir mekanlar, titreşim dili, İngilizce arayüz, telefonla eğim ölçme, yol tarifi ve görme/işitme profilleri, Dijkstra ve A* eşdeğerliği (aynı optimal maliyet, A* daha az düğüm), farklı profillerle rota seçimi,
 eksik veri senaryoları, engel senaryoları, alternatif rota üretimi, "rota yok" teşhisi, puanlama, rapor yansıtma, CSV/GeoJSON ayrıştırma, OSM → segment dönüştürme, karo birleştirme ve Overpass yeniden deneme.
 
 Uçtan uca: tüm sayfalar Playwright ile masaüstü (1440×900) ve mobil (iPhone 13) görünümde tıklanarak denendi

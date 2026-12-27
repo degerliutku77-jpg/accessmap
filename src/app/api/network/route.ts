@@ -59,7 +59,7 @@ export async function POST(req: Request) {
     truncated,
     warning,
     download,
-    pois: listPois(mode === "all" ? "all" : mode),
+    pois: listPois(mode === "all" ? "all" : mode, mode === "demo" ? undefined : bbox ?? undefined),
     reports: bbox ? reportsInBBox(bbox) : listReports().filter((r) => r.status === "pending" || r.status === "verified"),
   });
 }

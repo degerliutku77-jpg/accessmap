@@ -41,7 +41,60 @@ export function buildQuery(b: BBox): string {
   way["highway"~"^(${PEDESTRIAN_HIGHWAYS.join("|")})$"]["access"!~"^(private|no)$"]["foot"!="no"]["area"!="yes"](${box});
 );
 (._;>;);
-out body;`;
+out body;
+(
+  nwr["amenity"="toilets"]["wheelchair"](${box});
+  nwr["toilets:wheelchair"](${box});
+  node["highway"="elevator"](${box});
+  nwr["amenity"="parking_space"]["parking_space"="disabled"](${box});
+  nwr["amenity"="parking"]["capacity:disabled"](${box});
+);
+out tags center;`;
+}
+
+/* ---------- Erişilebilir mekanlar (tuvalet, asansör, engelli otoparkı) ---------- */
+
+export interface OsmPoi { id: string; name: string; kind: "toilet" | "elevator" | "parking"; lat: number; lng: number; accessible: boolean | null; source: "osm" }
+
+type TaggedElement = { type: string; id: number; lat?: number; lon?: number; center?: { lat: number; lon: number }; tags?: Record<string, string> };
+
+/** OSM etiketinden erişilebilirlik: yalnızca açıkça girilmiş değer kullanılır, yoksa null (bilinmiyor). */
+function wheel(v: string | undefined): boolean | null {
+  if (v === "yes" || v === "designated") return true;
+  if (v === "no") return false;
+  return null; // "limited" ve eksik değer: bilinmiyor/koşullu, uydurulmaz
+}
+
+const POI_NAME: Record<OsmPoi["kind"], string> = { toilet: "Engelli tuvaleti", elevator: "Asansör", parking: "Engelli otoparkı" };
+
+export function osmToPois(elements: unknown[]): OsmPoi[] {
+  const out: OsmPoi[] = [];
+  for (const raw of elements as TaggedElement[]) {
+    const t = raw.tags;
+    if (!t) continue;
+    const lat = raw.lat ?? raw.center?.lat;
+    const lng = raw.lon ?? raw.center?.lon;
+    if (lat === undefined || lng === undefined) continue;
+    let kind: OsmPoi["kind"] | null = null;
+    let accessible: boolean | null = null;
+    if (t.amenity === "toilets" || t["toilets:wheelchair"]) {
+      kind = "toilet";
+      accessible = wheel(t["toilets:wheelchair"] ?? t.wheelchair);
+    } else if (t.highway === "elevator") {
+      kind = "elevator";
+      accessible = t.wheelchair === "no" ? false : t.wheelchair ? wheel(t.wheelchair) : true; // asansör tanımı gereği basamaksız
+    } else if (t.amenity === "parking_space" && t.parking_space === "disabled") {
+      kind = "parking";
+      accessible = true;
+    } else if (t.amenity === "parking" && t["capacity:disabled"]) {
+      const c = t["capacity:disabled"];
+      kind = "parking";
+      accessible = c === "no" || c === "0" ? false : /^(yes|\d+)$/.test(c) ? true : null;
+    }
+    if (!kind) continue;
+    out.push({ id: `osm-${raw.type[0]}${raw.id}`, name: t.name ?? POI_NAME[kind], kind, lat, lng, accessible, source: "osm" });
+  }
+  return out;
 }
 
 export interface OsmNode { type: "node"; id: number; lat: number; lon: number; tags?: Record<string, string> }

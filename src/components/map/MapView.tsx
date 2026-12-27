@@ -95,6 +95,9 @@ const POI_SVG: Record<string, string> = {
   health: SVG('<path d="M11 2a2 2 0 0 0-2 2v5H4a2 2 0 0 0-2 2v2c0 1.1.9 2 2 2h5v5c0 1.1.9 2 2 2h2a2 2 0 0 0 2-2v-5h5a2 2 0 0 0 2-2v-2a2 2 0 0 0-2-2h-5V4a2 2 0 0 0-2-2h-2z"/>'),
   park: SVG('<path d="M12 22v-7"/><path d="M17 8A5 5 0 0 0 7 8a5 5 0 0 0-1 9.9h12A5 5 0 0 0 17 8z"/>'),
   transport: SVG('<path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/>'),
+  toilet: SVG('<circle cx="10" cy="4.5" r="1.8"/><path d="M10 8v6h5l2 5"/><path d="M14.5 17.5a5 5 0 1 1-7-6"/>'),
+  elevator: SVG('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="m9 9 3-3 3 3"/><path d="m9 15 3 3 3-3"/>'),
+  parking: SVG('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>'),
 };
 const POI_DEFAULT = SVG('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>');
 const poiIcon = (p: POI) =>
@@ -303,7 +306,9 @@ export default function MapView(p: Props) {
             <Tooltip>
               <strong>{poi.name}</strong>
               <br />
-              Giriş: {poi.accessible === true ? "Erişilebilir" : poi.accessible === false ? "Erişilemez" : "Bilinmiyor"}
+              {["toilet", "elevator", "parking"].includes(poi.kind) ? "Tekerlekli sandalye:" : "Giriş:"}{" "}
+              {poi.accessible === true ? "Erişilebilir" : poi.accessible === false ? "Erişilemez" : "Bilinmiyor"}
+              {poi.source === "osm" && <><br /><span className="text-[11px] text-slate-500">Kaynak: OpenStreetMap</span></>}
               {poi.source === "demo" && <><br /><em>DEMO VERİSİ</em></>}
             </Tooltip>
           </Marker>
