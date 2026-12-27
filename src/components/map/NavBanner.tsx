@@ -2,6 +2,7 @@
 import { ChevronLeft, ChevronRight, Repeat, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RouteStepDTO } from "@/lib/api/serialize";
+import { HAPTICS, hapticPattern } from "@/lib/client/haptics";
 import { speak, stopSpeaking, vibrate } from "@/lib/client/voice";
 import { buildInstructions, progressOnRoute, routeLine, spokenDistance } from "@/lib/guidance";
 import { TurnIcon } from "../a11y/TurnIcon";
@@ -40,7 +41,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
 
   // Başlangıç yönergesi
   useEffect(() => {
-    if (ins.length) say(`Navigasyon başladı. ${ins[0].text}`);
+    if (ins.length) say(`Navigasyon başladı. ${ins[0].text}`, hapticPattern(ins[0].kind, !!ins[0].warning), ins[0].warning ? "warning" : "turn");
     return () => stopSpeaking();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ins]);
@@ -60,7 +61,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
         setOffRoute(isOff);
         if (isOff && Date.now() - lastOff.current > 30_000) {
           lastOff.current = Date.now();
-          say("Rotadan çıktınız. Rotaya geri dönün ya da yeni rota hesaplayın.", [300, 120, 300, 120, 300], "warning");
+          say("Rotadan çıktınız. Rotaya geri dönün ya da yeni rota hesaplayın.", HAPTICS.offroute.pattern, "warning");
         }
         let next = ins.findIndex((x, i) => i > 0 && x.at > along + 3);
         if (next < 0) next = ins.length - 1;
@@ -70,7 +71,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
         if (remaining <= APPROACH_M && !announced.current.has(next)) {
           announced.current.add(next);
           const x = ins[next];
-          say(x.kind === "arrive" ? "Varış noktasına ulaştınız." : `${spokenDistance(remaining)} sonra ${lowerFirst(x.text)}`, x.kind === "arrive" ? [80, 60, 80, 60, 300] : [120, 80, 120], x.kind === "arrive" ? "success" : x.warning ? "warning" : "turn");
+          say(x.kind === "arrive" ? "Varış noktasına ulaştınız." : `${spokenDistance(remaining)} sonra ${lowerFirst(x.text)}`, hapticPattern(x.kind, !!x.warning), x.kind === "arrive" ? "success" : x.warning ? "warning" : "turn");
         }
       },
       () => setGps("off"),
@@ -87,7 +88,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
     const n = Math.min(ins.length - 1, Math.max(0, idx + d));
     setIdx(n);
     setDist(null);
-    say(ins[n].text);
+    say(ins[n].text, hapticPattern(ins[n].kind, !!ins[n].warning), ins[n].kind === "arrive" ? "success" : ins[n].warning ? "warning" : "turn");
   }
 
   const warn = cur.status === "red" || cur.status === "orange";
@@ -112,7 +113,7 @@ export function NavBanner({ steps, onStop, onPosition }: {
       </div>
       <div className="grid grid-cols-4 border-t border-white/15 text-sm font-semibold">
         <button className="flex min-h-[48px] items-center justify-center gap-1 hover:bg-white/10" onClick={() => step(-1)} aria-label="Önceki yönerge"><ChevronLeft className="h-5 w-5" aria-hidden /></button>
-        <button className="flex min-h-[48px] items-center justify-center gap-1 hover:bg-white/10" onClick={() => say(cur.text)} aria-label="Yönergeyi tekrarla"><Repeat className="h-5 w-5" aria-hidden /> Tekrar</button>
+        <button className="flex min-h-[48px] items-center justify-center gap-1 hover:bg-white/10" onClick={() => say(cur.text, hapticPattern(cur.kind, !!cur.warning), cur.warning ? "warning" : "turn")} aria-label="Yönergeyi tekrarla"><Repeat className="h-5 w-5" aria-hidden /> Tekrar</button>
         <button className="flex min-h-[48px] items-center justify-center gap-1 hover:bg-white/10" onClick={() => step(1)} aria-label="Sonraki yönerge"><ChevronRight className="h-5 w-5" aria-hidden /></button>
         <button className="flex min-h-[48px] items-center justify-center gap-1 bg-red-600/90 hover:bg-red-600" onClick={() => { stopSpeaking(); onStop(); }} aria-label="Navigasyonu bitir"><X className="h-5 w-5" aria-hidden /> Bitir</button>
       </div>

@@ -1,6 +1,7 @@
 "use client";
 import { Bell, Contrast, Mic, Play, Type, Vibrate, Volume2, X } from "lucide-react";
 import { LangSwitch } from "@/components/ui/LangSwitch";
+import { HAPTICS, playHaptic, vibrationSupported, type Haptic } from "@/lib/client/haptics";
 import { recognitionSupported, setA11y, speak, speechSupported, useA11y, useTurkishVoices } from "@/lib/client/voice";
 
 function Toggle({ on, onChange, label, desc, Icon, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; desc: string; Icon: typeof Volume2; disabled?: boolean }) {
@@ -59,6 +60,23 @@ export function A11yPanel({ onClose }: { onClose: () => void }) {
       )}
       <Toggle Icon={Bell} label="Uyarı tonları" desc="Mesajdan önce kısa ton: dönüş, tehlike ve varış farklı çalar" on={s.earcons} onChange={(v) => setA11y({ earcons: v })} />
       <Toggle Icon={Vibrate} label="Titreşimli uyarı" desc="Dönüş ve tehlikelerde telefon titrer (işitme engelliler için)" on={s.vibrate} onChange={(v) => setA11y({ vibrate: v })} />
+      {s.vibrate && (
+        <div className="px-2.5 pb-2">
+          <p className="text-xs font-semibold text-slate-700">Titreşim dili <span className="font-normal text-slate-500">(denemek için dokunun)</span></p>
+          {vibrationSupported() ? (
+            <div className="mt-1 grid grid-cols-2 gap-1.5">
+              {(Object.keys(HAPTICS) as Haptic[]).map((h) => (
+                <button key={h} onClick={() => playHaptic(h)} className="flex min-h-[48px] flex-col items-start justify-center rounded-xl bg-slate-50 px-2.5 text-left ring-1 ring-slate-200 hover:bg-teal-50 active:bg-teal-100">
+                  <span className="text-[13px] font-bold text-navy-900">{HAPTICS[h].label}</span>
+                  <span className="text-[11px] text-slate-500">{HAPTICS[h].desc}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-1 rounded-xl bg-amber-50 p-2 text-xs text-amber-900">Bu cihaz/tarayıcı web titreşimini desteklemiyor (ör. iPhone Safari). Android'de Chrome ile çalışır.</p>
+          )}
+        </div>
+      )}
       <Toggle Icon={Type} label="Büyük yazı" desc="Tüm metinleri büyütür" on={s.largeText} onChange={(v) => setA11y({ largeText: v })} />
       <Toggle Icon={Contrast} label="Yüksek kontrast" desc="Daha koyu yazı, belirgin kenarlar ve kalın yol çizgileri" on={s.highContrast} onChange={(v) => setA11y({ highContrast: v })} />
       <p className="mt-1 flex gap-2 rounded-xl bg-slate-50 p-2.5 text-xs text-slate-600">
