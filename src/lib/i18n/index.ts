@@ -110,6 +110,11 @@ const RULES: Rule[] = [
   [/^Satır (\d+): geçersiz koordinat$/, (m) => `Row ${m[1]}: invalid coordinate`],
   [/^Özellik (\d+): desteklenmeyen geometri (.+)$/, (m) => `Feature ${m[1]}: unsupported geometry ${m[2]}`],
   [/^Özellik (\d+): en az 2 geçerli koordinat gerekli$/, (m) => `Feature ${m[1]}: at least 2 valid coordinates required`],
+  [/^(\d+) bilinmeyen segment \((\S+) uzunluk\)(.*)$/, (m, t) => `${m[1]} unknown segments (${num(m[2])} of length)${m[3] ? " " + t(m[3].trim()) : ""}`],
+  [/^(\d+\/100) · (.+)$/, (m, t) => `${m[1]} · ${t(m[2])}`],
+  [/^(.+) legend icon$/, (m, t) => `${t(m[1])} legend icon`],
+  [/^(.+): (aktif, pasifleştir|pasif, aktifleştir)$/, (m, t) => `${t(m[1])}: ${t(m[2])}`],
+  [/^(.+): ([%\d.,/]+)$/, (m, t) => `${t(m[1])}: ${num(m[2])}`],
   // Birimler
   [/^(\S+) kilometre$/, (m) => dist(`${m[1]} kilometre`)],
   [/^(\d+) metre$/, (m) => `${m[1]} meters`],

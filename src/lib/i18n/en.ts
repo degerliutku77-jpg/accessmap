@@ -597,5 +597,11 @@ export const EN: Record<string, string> = {
  "katkıcıları": "contributors",
  "Konumum": "My location",
  "dk": "min",
+ "Paneli büyüt": "Expand panel",
+ "Paneli küçült": "Collapse panel",
+ "Akülü tekerlekli": "Powered",
+ "Manuel tekerlekli": "Manual",
+ "sandalye": "wheelchair",
+ "(refakatçi / yürüteç)": "(companion / walker)",
  "Haritaya dokunun…": "Tap the map…"
 };
