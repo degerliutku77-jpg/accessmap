@@ -36,4 +36,10 @@ describe("Erişilebilirlik puanlama motoru", () => {
     expect(s.factors.map((f) => f.key)).toEqual(["slope", "width", "surface", "ramp", "obstacle", "reliability"]);
     expect(s.factors.every((f) => f.note.length > 0)).toBe(true);
   });
+
+  it("sınırı aşan eğim (KIRMIZI segment) yüksek puan alamaz", () => {
+    const r = scoreSegment(seg("x", "a", "b", { slope: 8 }), PRESET_PROFILES.manual, NOW);
+    expect(r.score).not.toBeNull();
+    expect(r.score!).toBeLessThanOrEqual(25);
+  });
 });

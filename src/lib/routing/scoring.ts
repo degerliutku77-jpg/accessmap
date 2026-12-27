@@ -101,9 +101,9 @@ export function scoreSegment(seg: Segment, profile: UserProfile, now = new Date(
   const kw = known.reduce((s, x) => s + x.weight, 0);
   const partial = kw > 0 ? known.reduce((s, x) => s + x.weight * (x.score as number), 0) / kw : null;
 
-  // Tek bir kesin engel (merdiven/kapatan engel/genişlik yetersiz) puanı üstten sınırlar
+  // Tek bir kesin engel (sınırı aşan eğim/merdiven/kapatan engel/genişlik yetersiz) puanı üstten sınırlar
   const hardFail = f.some(
-    (x) => (x.key === "ramp" && x.score !== null && x.score <= 10) || (x.key === "obstacle" && x.score === 0) || (x.key === "width" && x.score !== null && x.score < 20),
+    (x) => (x.key === "slope" && x.score !== null && x.score < 40) || (x.key === "ramp" && x.score !== null && x.score <= 10) || (x.key === "obstacle" && x.score === 0) || (x.key === "width" && x.score !== null && x.score < 20),
   );
   let score = coverage >= COVERAGE_THRESHOLD && partial !== null ? partial : null;
   if (score !== null && hardFail) score = Math.min(score, 25);

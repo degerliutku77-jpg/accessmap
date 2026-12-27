@@ -1,5 +1,5 @@
 "use client";
-import { AlertTriangle, ArrowLeft, Flag, ShieldCheck, Volume2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Flag, Ruler, ShieldCheck, Volume2 } from "lucide-react";
 import { speak } from "@/lib/client/voice";
 import { useEffect, useState } from "react";
 import type { SegmentDTO } from "@/lib/api/serialize";
@@ -13,7 +13,7 @@ const CROSS: Record<string, string> = { none: "Yok", marked: "İşaretli", signa
 const SOURCE: Record<string, string> = { osm: "OpenStreetMap", demo: "DEMO VERİSİ", field: "Saha ölçümü", verified_report: "Doğrulanmış bildirim", user_report: "Kullanıcı bildirimi" };
 
 /** Segment detay kartı: puan, faktör açıklamaları, ham ölçümler. Veri sunucudan profile göre istenir. */
-export function SegmentDetail({ id, profile, onClose, onReport }: { id: string; profile: UserProfile; onClose: () => void; onReport: (pt: { lat: number; lng: number }) => void }) {
+export function SegmentDetail({ id, profile, onClose, onReport, onMeasure }: { id: string; profile: UserProfile; onClose: () => void; onReport: (pt: { lat: number; lng: number }) => void; onMeasure?: (seg: { id: string; name: string | null }) => void }) {
   const [seg, setSeg] = useState<SegmentDTO | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -144,7 +144,12 @@ export function SegmentDetail({ id, profile, onClose, onReport }: { id: string; 
         ))}
       </dl>
 
-      <button className="btn-ghost mt-4 w-full" onClick={() => onReport({ lat: mid[0], lng: mid[1] })}>
+      {onMeasure && !seg.verified && (
+        <button className="btn-primary mt-4 w-full" onClick={() => onMeasure({ id: seg.id, name: seg.name })}>
+          <Ruler className="h-5 w-5" aria-hidden /> {a.slope === null ? "Eğimi telefonla ölç" : "Eğimi yeniden ölç"}
+        </button>
+      )}
+      <button className="btn-ghost mt-2 w-full" onClick={() => onReport({ lat: mid[0], lng: mid[1] })}>
         <Flag className="h-5 w-5 text-amber-600" aria-hidden /> Burada sorun bildir
       </button>
     </section>

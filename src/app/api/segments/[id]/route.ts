@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { segmentDTO } from "@/lib/api/serialize";
 import { getSegmentGraph, updateSegment, type SegmentPatch } from "@/lib/data/repo";
+
+/** Kullanıcı ölçümünün veri güveni (yönetici doğrulaması öncesi) */
+const USER_MEASUREMENT_RELIABILITY = 0.6;
 import { sanitizeProfile } from "@/lib/routing/profiles";
 
 export const dynamic = "force-dynamic";
@@ -28,6 +31,8 @@ const boolOrNull = (v: unknown) => (v === null || v === "" ? null : typeof v ===
 export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
   const b = await req.json().catch(() => ({}));
+  // Kullanıcı (vatandaş) ölçümü: yalnız eğim/genişlik, düşük güvenle; doğrulanmış veriyi değiştiremez.
+  if (b?.by === "user") return userMeasurement(id, b);
   const p: SegmentPatch = {};
   const errors: string[] = [];
   if ("slope" in b) { const v = numOrNull(b.slope); v === undefined || (v !== null && Math.abs(v) > 50) ? errors.push("slope") : (p.slope = v); }
@@ -43,4 +48,23 @@ export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }>
   if (errors.length) return NextResponse.json({ error: `Geçersiz alan(lar): ${errors.join(", ")}` }, { status: 400 });
   const ok = updateSegment(id, p);
   return ok ? NextResponse.json({ ok }) : NextResponse.json({ error: "Segment bulunamadı veya değişiklik yok" }, { status: 404 });
+}
+
+function userMeasurement(id: string, b: Record<string, unknown>) {
+  const found = getSegmentGraph(id);
+  if (!found) return NextResponse.json({ error: "Segment bulunamadı" }, { status: 404 });
+  if (found.verified) return NextResponse.json({ error: "Bu yol doğrulanmış; yalnızca yönetici değiştirebilir." }, { status: 409 });
+  const slope = typeof b.slope === "number" && Number.isFinite(b.slope) ? Math.abs(b.slope) : NaN;
+  if (!(slope >= 0 && slope <= 50)) return NextResponse.json({ error: "Geçersiz eğim" }, { status: 400 });
+  const p: SegmentPatch = {
+    slope: Math.round(slope * 10) / 10,
+    measuredAt: new Date().toISOString().slice(0, 10),
+    reliability: USER_MEASUREMENT_RELIABILITY,
+  };
+  if (b.width !== undefined && b.width !== null) {
+    const w = typeof b.width === "number" ? b.width : NaN;
+    if (!(w >= 0.3 && w <= 20)) return NextResponse.json({ error: "Geçersiz genişlik" }, { status: 400 });
+    p.width = Math.round(w * 100) / 100;
+  }
+  return updateSegment(id, p) ? NextResponse.json({ ok: true, ...p }) : NextResponse.json({ error: "Kaydedilemedi" }, { status: 500 });
 }

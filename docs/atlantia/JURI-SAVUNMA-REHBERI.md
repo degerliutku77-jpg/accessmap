@@ -50,7 +50,7 @@ Jüri herhangi bir öğrenciye herhangi bir kodu sorabilir (SW01.5.7). Bu yüzde
 | A* ve Dijkstra farkı? | `src/lib/routing/search.ts:66` | Aynı fonksiyon. `heuristicWeight` 0 ise Dijkstra, 1 ise A*. Sezgisel, hedefe kuş uçuşu mesafedir (haversine). |
 | A* neden doğru (optimal)? | `search.ts:66` + test `tests/routing.test.ts:63` | Tüm cezalar ≥ 0 olduğundan her kenarın maliyeti ≥ uzunluğu. Kuş uçuşu mesafe gerçek yol uzunluğundan büyük olamaz, dolayısıyla sezgisel kalan maliyeti **asla fazla tahmin etmez** (kabul edilebilir). Test, A* ile Dijkstra'nın aynı maliyeti bulduğunu kontrol eder (`routing.test.ts:21`). |
 | AAR nedir? | `src/lib/routing/adaptive.ts:74` | Aşağıda §4. |
-| 0–100 puan? | `src/lib/routing/scoring.ts:33` | Ağırlıklar: eğim 0.30, genişlik 0.20, zemin 0.15, rampa 0.15, engel 0.10, güvenilirlik 0.10. Ölçülmeyen faktör hesaba **katılmaz** (0 sayılmaz). Kritik faktörlerin kapsamı %70'in altındaysa puan **"Belirsiz"**. Kesin bir engel puanı en fazla 25 ile sınırlar. |
+| 0–100 puan? | `src/lib/routing/scoring.ts:33` | Ağırlıklar: eğim 0.30, genişlik 0.20, zemin 0.15, rampa 0.15, engel 0.10, güvenilirlik 0.10. Ölçülmeyen faktör hesaba **katılmaz** (0 sayılmaz). Kritik faktörlerin kapsamı %70'in altındaysa puan **"Belirsiz"**. Kesin bir engel (sınırı aşan eğim, rampasız merdiven, kapatan engel, yetersiz genişlik) puanı en fazla 25 ile sınırlar. |
 | Sahte bildirim rotayı kapatabilir mi? | `src/lib/data/reportOverlay.ts` | Hayır. Bekleyen bildirim yalnızca turuncu ve ceza üretir; yalnızca **yönetici onaylı** bildirim kesin veri olur (test: `tests/data.test.ts:17`). |
 | Türkiye'nin tamamı nasıl? | `src/lib/osm/tiles.ts:10`, `src/lib/data/repo.ts:159` | Ülke 0.02° karolara bölünür (~2.2 × 1.7 km). Görünen alanın eksik karoları Overpass'tan indirilir ve SQLite'a kaydedilir; ikinci istekte önbellekten okunur. |
 | OSM verisi nasıl yola dönüşüyor? | `src/lib/osm/overpass.ts:85` | Yaya yolları kavşak düğümlerinde segmentlere bölünür; `highway=steps` merdiven, `incline`, `width`, `surface`, `kerb` etiketleri okunur. Etiket yoksa alan `null` kalır, yani **gri**. |
@@ -120,7 +120,7 @@ Duyarlı web uygulaması; kurulum gerektirmez, telefonda da çalışır. Kural g
 Evet, beyanda (D6) açıkça yazdık. Hangi bölümler, nasıl… *(Burada her öğrenci kendi gerçek katkısını ve kodu nasıl incelediğini/test ettiğini anlatmalı. Bu cevabı danışmanınızla birlikte hazırlayın ve dürüst olun.)*
 
 **"Testleriniz neyi kanıtlıyor?"**
-68 birim testi: yol tarifi ve görme/işitme profil kuralları, renk kuralları, bilinmeyenin asla yeşil olmaması, A*'ın Dijkstra ile aynı maliyeti bulması, kırmızı segmentin hiç geçilmemesi, onaysız bildirimin rotayı kapatmaması, OSM dönüştürme, karo birleştirme, Overpass yeniden deneme. `npx vitest run` ile canlı çalıştırılabilir. Arayüz testi otomatik değil, elle ve tarayıcı betikleriyle yapıldı.
+75 birim testi: telefonla eğim ölçme, yol tarifi ve görme/işitme profil kuralları, renk kuralları, bilinmeyenin asla yeşil olmaması, A*'ın Dijkstra ile aynı maliyeti bulması, kırmızı segmentin hiç geçilmemesi, onaysız bildirimin rotayı kapatmaması, OSM dönüştürme, karo birleştirme, Overpass yeniden deneme. `npx vitest run` ile canlı çalıştırılabilir. Arayüz testi otomatik değil, elle ve tarayıcı betikleriyle yapıldı.
 
 ---
 

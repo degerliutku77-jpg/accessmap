@@ -22,7 +22,7 @@ export function Announcer({ top, hidden }: { top: string | number; hidden?: bool
   }, [hidden]);
   useEffect(() => {
     if (!a) return;
-    const t = setTimeout(() => setA(null), a.level === "warning" ? 8000 : 5500);
+    const t = setTimeout(() => setA(null), a.level === "warning" ? 6000 : 4000);
     return () => clearTimeout(t);
   }, [a]);
 
@@ -30,11 +30,11 @@ export function Announcer({ top, hidden }: { top: string | number; hidden?: bool
     <div className="pointer-events-none absolute inset-x-3 z-[1300] flex justify-center lg:left-[452px]" style={{ top }}>
       <div aria-live="assertive" aria-atomic="true" className="w-full max-w-md">
         {a && !hidden && (
-          <div key={a.id} className={`pointer-events-auto flex animate-fade-in items-start gap-3 rounded-2xl p-3.5 text-white shadow-float nav-flash ${STYLE[a.level].bg}`} onClick={() => setA(null)}>
+          <div key={a.id} className={`pointer-events-auto flex animate-fade-in items-start gap-3 rounded-2xl px-3.5 py-2.5 text-white shadow-float nav-flash ${STYLE[a.level].bg}`} onClick={() => setA(null)}>
             {(() => { const I = STYLE[a.level].Icon; return <I className="mt-0.5 h-6 w-6 shrink-0" aria-hidden />; })()}
             <div className="min-w-0">
-              {a.title && <p className="text-base font-extrabold leading-tight">{a.title}</p>}
-              <p className="text-[15px] font-semibold leading-snug">{a.text}</p>
+              {a.title && <p className="text-[15px] font-extrabold leading-tight">{a.title}</p>}
+              <p className="line-clamp-3 text-sm font-semibold leading-snug">{a.text}</p>
             </div>
           </div>
         )}

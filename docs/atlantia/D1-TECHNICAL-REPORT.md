@@ -35,8 +35,9 @@ All limits can be adjusted by the user on the profile page.
 4. Users report obstacles in 8 categories with an optional photo. Unverified reports only add a warning and a cost; only administrator-verified reports change the data. A single false report cannot block a route.
 5. An admin dashboard shows statistics, a moderation queue, user management, and CSV / GeoJSON import of field measurements.
 6. **Sensory accessibility:** profiles for blind/low-vision and deaf/hard-of-hearing users. Turn-by-turn directions are generated from the route geometry and shown as text, read aloud in Turkish and used for GPS-based voice navigation; every spoken message is also shown as a large visual banner and signalled by vibration. Large-text and high-contrast modes are available.
-7. **Single-file delivery:** the same code is also built into one HTML file (database in the browser via SQLite/WebAssembly), published as a web link.
-8. Two data modes: **Turkey (OSM)**, downloaded on demand for the visible area anywhere in Turkey, and **Demo (Yalova)**, a labelled synthetic network used for testing and as a backup demo.
+7. **Phone-based slope measurement:** users place the phone on a ramp; the slope is computed from the gravity vector of the accelerometer (tan θ = √(ax²+ay²)/|az|, independent of the phone's rotation on the surface). The steepest of several readings is stored as a user measurement with 60% reliability; it cannot overwrite administrator-verified data. This directly addresses the missing-data problem (Section 9.3).
+8. **Single-file delivery:** the same code is also built into one HTML file (database in the browser via SQLite/WebAssembly), published as a web link.
+9. Two data modes: **Turkey (OSM)**, downloaded on demand for the visible area anywhere in Turkey, and **Demo (Yalova)**, a labelled synthetic network used for testing and as a backup demo.
 
 ## 4. Methodology and design principles
 
@@ -118,7 +119,7 @@ One implementation with a binary heap serves as Dijkstra (heuristic weight 0) an
 The rationale: a single fixed λ either ignores uncertainty or makes every route detour. AAR increases caution only when the route is mostly unknown, and only within a bounded detour.
 
 ### 7.5 Accessibility score (`scoring.ts`)
-Weighted factors: slope 0.30, width 0.20, surface 0.15, ramp/stairs 0.15, obstacle 0.10, data reliability 0.10. Unmeasured factors are **excluded**, not scored as zero. If the measured weight of the critical factors (slope, width, surface, ramp) is below 70%, the score is **"Uncertain"**; a partial score is shown for information only. A hard failure (stairs without ramp, verified blocking obstacle, insufficient width) caps the score at 25.
+Weighted factors: slope 0.30, width 0.20, surface 0.15, ramp/stairs 0.15, obstacle 0.10, data reliability 0.10. Unmeasured factors are **excluded**, not scored as zero. If the measured weight of the critical factors (slope, width, surface, ramp) is below 70%, the score is **"Uncertain"**; a partial score is shown for information only. A hard failure (slope above the limit, stairs without ramp, verified blocking obstacle, insufficient width) caps the score at 25.
 
 ## 8. Development process
 
@@ -136,11 +137,12 @@ Generative AI (Claude, via Claude Code) was used substantially for code, tests a
 ## 9. Testing and results
 
 ### 9.1 Automated tests
-68 unit tests in 6 files (`npx vitest run`, all passing):
+75 unit tests in 7 files (`npx vitest run`, all passing):
 - status rules: unknown is never green, known violation outranks missing data, profile-dependent results
 - routing: A* and Dijkstra find equal cost, A* expands fewer nodes, red is never traversed, costs ≥ length, infeasible case returns a diagnostic route, AAR prefers a measured route and explains it
 - scoring: "Uncertain" instead of zero, unmeasured factors don't lower the mean, hard-failure cap
 - reports and import: pending reports don't block, verified road works do, CSV/GeoJSON parsing and validation
+- slope measurement: tilt formula independent of phone rotation, calibration, rejection of unstable readings; user measurements stored with low reliability and refused on verified segments
 - guidance and sensory profiles: turn classification, merged instructions, warnings, route progress, stairs/crossing rules for blind and deaf users
 - OSM: tile coverage, splitting at junctions, stairs detection, joining neighbouring tiles, retry with exponential backoff
 

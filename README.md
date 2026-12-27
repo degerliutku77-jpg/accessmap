@@ -25,6 +25,10 @@ Derleme: `npm run build:standalone` → `dist-standalone/index.html`. Link, her 
 GPS ile adım adım sesli navigasyon (GPS yoksa ‹ › ile elle), mikrofonla sesli arama, her mesaj için büyük görsel uyarı bandı ve
 titreşim, büyük yazı ve yüksek kontrast (haritadaki 🔊 düğmesi).
 
+**Telefonla eğim ölçme:** Bir yol parçasına dokunun → "Eğimi telefonla ölç". Telefon rampaya ekranı yukarı bakacak şekilde konur;
+ivmeölçerdeki yerçekimi vektöründen eğim hesaplanır (tanθ = √(ax²+ay²)/|az|). Birden çok ölçümün en diki kaydedilir. Kullanıcı ölçümü
+düşük güvenle (%60) saklanır, doğrulanmış yolları değiştiremez; yönetici onaylayınca saha verisi olur. Sensörsüz cihazda elle girilebilir.
+
 ## Hızlı başlangıç (geliştirici sunucusu)
 
 Gereksinim: **Node.js 22.13+** (yerleşik `node:sqlite` kullanılır; derleme aracı gerekmez)
@@ -55,7 +59,7 @@ npm run dev
 
 | Komut | Açıklama |
 |---|---|
-| `npm test` | 68 birim testini çalıştırır (algoritmalar, puanlama, içe aktarma, raporlar, OSM, karolar, yol tarifi ve profiller) |
+| `npm test` | 75 birim testini çalıştırır (algoritmalar, puanlama, içe aktarma, raporlar, OSM, karolar, yol tarifi ve profiller) |
 | `npm run build:standalone` | Tek dosyalık sürümü üretir → `dist-standalone/index.html` |
 | `npm run benchmark` | 3 profil × 100 rastgele çiftte algoritma karşılaştırması → `data/benchmark-results.json` |
 | `npm run osm:import` | Yalova yaya ağını OpenStreetMap'ten indirir → `data/yalova-osm.geojson` |
@@ -201,7 +205,7 @@ SQLite (`node:sqlite` / sql.js) · Vite (tek dosya) · Web Speech API · Rechart
 npm test
 ```
 
-68 test, 6 dosya: yol tarifi ve görme/işitme profilleri, Dijkstra ve A* eşdeğerliği (aynı optimal maliyet, A* daha az düğüm), farklı profillerle rota seçimi,
+75 test, 7 dosya: telefonla eğim ölçme, yol tarifi ve görme/işitme profilleri, Dijkstra ve A* eşdeğerliği (aynı optimal maliyet, A* daha az düğüm), farklı profillerle rota seçimi,
 eksik veri senaryoları, engel senaryoları, alternatif rota üretimi, "rota yok" teşhisi, puanlama, rapor yansıtma, CSV/GeoJSON ayrıştırma, OSM → segment dönüştürme, karo birleştirme ve Overpass yeniden deneme.
 
 Uçtan uca: tüm sayfalar Playwright ile masaüstü (1440×900) ve mobil (iPhone 13) görünümde tıklanarak denendi

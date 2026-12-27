@@ -37,6 +37,7 @@ import { ReportForm } from "./ReportForm";
 import { RoutePanel, type RouteResponse } from "./RoutePanel";
 import { SearchBar, type Place } from "./SearchBar";
 import { SegmentDetail } from "./SegmentDetail";
+import { SlopeMeter } from "./SlopeMeter";
 
 const MapView = dynamic(() => import("./MapView"), {
   ssr: false,
@@ -130,6 +131,8 @@ export function MapApp() {
   const [layersOpen, setLayersOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [a11yOpen, setA11yOpen] = useState(false);
+  const [measureSeg, setMeasureSeg] = useState<{ id: string; name: string | null } | null>(null);
+  useEffect(() => setMeasureSeg(null), [segId]);
   const [navActive, setNavActive] = useState(false);
   const a11y = useA11y();
   const lastFly = useRef<Pt | null>(null);
@@ -582,7 +585,23 @@ export function MapApp() {
   if (reportOpen) {
     sheetBody = <ReportForm point={reportPt} mode={dataMode} onCancel={closeReport} onSubmitted={(msg) => { showToast(msg); closeReport(); loadRef.current(true); if (start && end) computeRoute(start, end); }} />;
   } else if (segId) {
-    sheetBody = <SegmentDetail id={segId} profile={profile} onClose={() => setSegId(null)} onReport={(pt) => { setSegId(null); setReportOpen(true); setReportPt(pt); setPick("report"); }} />;
+    sheetBody = measureSeg ? (
+      <SlopeMeter
+        segment={measureSeg}
+        profile={profile}
+        onClose={() => setMeasureSeg(null)}
+        onSaved={() => {
+          setMeasureSeg(null);
+          const id = segId;
+          setSegId(null);
+          setTimeout(() => setSegId(id), 0); // detayı yeni veriyle yeniden yükle
+          loadRef.current(true);
+          if (start && end) computeRoute(start, end);
+        }}
+      />
+    ) : (
+      <SegmentDetail id={segId} profile={profile} onClose={() => setSegId(null)} onMeasure={(seg) => { setMeasureSeg(seg); setSnap("full"); }} onReport={(pt) => { setSegId(null); setReportOpen(true); setReportPt(pt); setPick("report"); }} />
+    );
   } else {
     sheetBody = (
       <div className="space-y-4">
